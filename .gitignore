@@ -1,0 +1,11 @@
+monitor.log
+publish.log
+publish_stop.txt
+convergence_history.json
+*.tmp
+*.tmp.png
+publisher.lock
+publish_done.txt
+run_active.txt
+*.log
+*history.json

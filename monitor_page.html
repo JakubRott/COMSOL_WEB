@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COMSOL WEB</title>
+<style>
+:root{--bg:#fcfcfb;--panel:#fff;--ink:#1d1d1b;--ink2:#55554f;--muted:#8a8a85;--line:#e4e3de;--grid:#eceae5;
+--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--ok:#1a8a5a;--warn:#b7791f;--bad:#c93a3a;--run:#2a78d6;--soft:#f3f2ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a19;--panel:#222221;--ink:#ecebe6;--ink2:#b5b4ad;--muted:#82817b;--line:#3a3a37;--grid:#2e2e2c;
+--s1:#3987e5;--s2:#d95926;--s3:#199e70;--ok:#3fbf8a;--warn:#e0a63d;--bad:#ef6b6b;--run:#3987e5;--soft:#2a2a28}}
+:root[data-theme=dark]{--bg:#1a1a19;--panel:#222221;--ink:#ecebe6;--ink2:#b5b4ad;--muted:#82817b;--line:#3a3a37;--grid:#2e2e2c;
+--s1:#3987e5;--s2:#d95926;--s3:#199e70;--ok:#3fbf8a;--warn:#e0a63d;--bad:#ef6b6b;--run:#3987e5;--soft:#2a2a28}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+h1{font-size:20px;margin:0;font-weight:650}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:focus-visible,summary:focus-visible,a:focus-visible,.gcard:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:22px}
+.ocard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:inherit;text-decoration:none;display:block}
+.ocard b{font-weight:650}.ocard small{color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:650;padding:1px 9px;border-radius:99px;border:1px solid currentColor}
+.run{color:var(--run)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.off{color:var(--muted)}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.bar>i{display:block;height:100%;background:var(--s1);border-radius:4px}
+details.sim{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:18px}
+details.sim>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+details.sim>summary::-webkit-details-marker{display:none}
+details.sim>summary h2{margin:0;font-size:18px;font-weight:650}
+.chev{transition:transform .15s;color:var(--muted)}details[open]>summary .chev{transform:rotate(90deg)}
+.body{padding:0 16px 18px}
+.banner{border-radius:6px;padding:8px 12px;margin:0 0 12px;font-weight:600;border:1px solid currentColor}
+.clocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 14px}
+.stat{background:var(--soft);border-radius:8px;padding:8px 12px}
+.stat .l{font-size:12px;color:var(--ink2)}.stat .v{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}.stat .s{font-size:12px;color:var(--muted)}
+h3{font-size:15px;margin:22px 0 6px;font-weight:650}
+.help{color:var(--ink2);font-size:13px;margin:0 0 8px;max-width:75ch}
+.graphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.gcard{border:1px solid var(--line);border-radius:8px;padding:8px 10px 6px;cursor:pointer;background:var(--panel)}
+.gcard h4{margin:0;font-size:14px;font-weight:650}.gcard p{margin:0 0 4px;font-size:12px;color:var(--ink2)}
+svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:3px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--ink2);font-weight:600;position:sticky;top:0;background:var(--panel)}
+td:first-child,th:first-child{text-align:left}
+.scroll{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:6px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;font-size:13px}.kv dt{color:var(--ink2)}.kv dd{margin:0;word-break:break-word}
+.secs{display:grid;gap:8px}
+.sec{border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.sec h5{margin:0;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.sec p{margin:2px 0;font-size:13px;color:var(--ink2)}
+.share{display:grid;grid-template-columns:minmax(120px,220px) 1fr 60px;gap:4px 10px;align-items:center;font-size:13px}
+.share i{display:block;height:10px;background:var(--s1);border-radius:3px}
+pre.tail{margin:0;padding:10px;background:var(--soft);border-radius:6px;overflow:auto;max-height:300px;font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.ev{border-left:3px solid var(--bad);padding:4px 10px;margin:4px 0;background:var(--soft);font-size:13px}
+.ev.warning{border-color:var(--warn)}
+dl.gl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13px}dl.gl dt{font-weight:650}dl.gl dd{margin:0;color:var(--ink2)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(1000px,96vw);padding:14px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;display:none;z-index:10}
+.empty{color:var(--muted);font-size:13px;padding:30px 0;text-align:center}
+@media (max-width:600px){.graphs{grid-template-columns:1fr}}
+
+/* ---- home / history / detail ---- */
+[hidden]{display:none!important}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+a.brand:hover{color:var(--s1)}
+.hnav{display:flex;align-items:center;gap:8px}
+a.btn,button.btn{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 12px;text-decoration:none;cursor:pointer}
+a.btn:hover{border-color:var(--s1)}
+.sechead{display:flex;align-items:baseline;gap:10px;margin:18px 0 10px}.sechead h2{margin:0;font-size:16px;font-weight:650}.sechead small{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+a.tile{display:block;color:inherit;text-decoration:none;border-radius:12px}
+a.tile:focus-visible{outline:2px solid var(--s1);outline-offset:3px}
+.thumb{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:30px 8px 4px;transition:border-color .15s}
+a.tile:hover .thumb{border-color:var(--s1)}
+.thumb .tlabel{position:absolute;left:12px;top:8px;font-size:12px;color:var(--ink2);font-weight:600}
+.thumb .pill{position:absolute;right:10px;top:7px;background:var(--panel)}
+.thumb .th{pointer-events:none}
+.tbody{padding:10px 2px 0}
+.ttitle{font-size:16px;font-weight:650;line-height:1.25}.ttitle small{font-weight:400;color:var(--muted);margin-left:6px}
+.tmeta{font-size:13px;color:var(--ink2);margin-top:2px}
+.trow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.trow span{display:block;font-size:11px;color:var(--muted)}.trow b{font-size:14px;font-variant-numeric:tabular-nums;font-weight:650}
+.hrow{display:grid;grid-template-columns:minmax(140px,1.4fr) 90px minmax(140px,1fr) 100px 90px 1fr;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:8px;color:inherit;text-decoration:none;font-size:13px}
+a.hrow:hover{border-color:var(--s1)}
+.hrow b{font-size:14px}.hrow small{color:var(--muted)}
+.hrow .err{grid-column:1/-1;color:var(--bad);font-size:12px}
+input.find{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;min-width:200px}
+.dhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 10px}.dhead h2{margin:0;font-size:22px}
+@media (max-width:700px){.tiles{grid-template-columns:1fr}.hrow{grid-template-columns:1fr 1fr}.trow{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header class="top" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+ <div id="brand"></div>
+ <div class="hnav"><span id="upd" style="color:var(--muted);font-size:12px"></span><a id="hist" class="btn" href="#/history">History</a><button id="theme" class="btn" type="button">Theme</button></div>
+</header>
+<div id="view"></div>
+</main>
+<template id="glossary"><h3>Glossary: what the numbers in the log mean</h3>
+<dl class="gl">
+<dt>Step / Time / Stepsize</dt><dd>Time step number, simulation time reached (s) and the length of that step (s).</dd>
+<dt>Res / Jac / Sol</dt><dd>Cumulative number of residual evaluations, Jacobian (matrix) assemblies and linear solves.</dd>
+<dt>Order</dt><dd>Order (1-5) of the BDF time-integration formula. Higher order allows larger steps.</dd>
+<dt>Tfail</dt><dd>Cumulative number of steps rejected because the time-integration error was too large.</dd>
+<dt>NLfail</dt><dd>Cumulative number of steps where the Newton iteration did not converge and the step was repeated smaller.</dd>
+<dt>LinErr / LinRes</dt><dd>Estimated error and relative residual of the linear system solution.</dd>
+<dt>out</dt><dd>A row marked "out" is a time at which COMSOL stored the solution (the output times, t_s).</dd>
+<dt>SolEst / ResEst</dt><dd>Newton iteration: size of the update relative to the solution, and the residual estimate.</dd>
+<dt>Degrees of freedom</dt><dd>Number of unknowns solved for; "internal" ones are helper unknowns of the solver. More DOFs = more memory and time per step.</dd>
+<dt>Solution / residual error estimates</dt><dd>Detailed log only: for each Newton iteration COMSOL prints how large the remaining error is for every variable (pressure, velocity, phase field ...). Convergence is reached when they fall below the tolerance.</dd>
+<dt>Scales</dt><dd>Typical size COMSOL assigns to each unknown so the solver can judge errors relative to it.</dd>
+<dt>Physical / virtual memory</dt><dd>RAM in use / total address space reserved by COMSOL.</dd>
+</dl>
+</template>
+<div id="tip"></div>
+<dialog id="dlg"><div style="display:flex;justify-content:space-between;gap:10px"><h3 id="dtitle" style="margin:0"></h3><button id="dclose" type="button">Close</button></div>
+<p class="help" id="dexp"></p><div id="dchart"></div><div class="legend" id="dleg"></div>
+<div style="margin-top:8px"><button id="dtab" type="button">Show as table</button> <button id="dcsv" type="button">Download CSV</button></div><div id="dtable" class="scroll" hidden></div></dialog>
+<script>
+"use strict";
+var ONWEB=location.protocol.indexOf("http")===0&&!/^(localhost|127\.)/.test(location.hostname);
+var POLL=ONWEB?30000:5000, STALE=20*60;
+var $=function(s,r){return (r||document).querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function dur(s){s=Math.max(0,Math.round(s));var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+ return (d?d+"d ":"")+(d||h?h+":":"")+(d||h?String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
+function num(v,d){if(v==null||!isFinite(v))return "–";var a=Math.abs(v);return (a!==0&&(a<1e-3||a>=1e6))?v.toExponential(d==null?3:d).replace(/\.?0+e/,"e").replace("e+","e"):String(+v.toPrecision(d==null?5:d+2))}
+function when(e){return e?new Date(e*1000).toLocaleString():"–"}
+var th=ls("theme");if(th)document.documentElement.dataset.theme=th;
+
+/* ---------- chart engine ---------- */
+var NS="http://www.w3.org/2000/svg";
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function ticks(lo,hi,n){var span=hi-lo||1,st=Math.pow(10,Math.floor(Math.log10(span/n))),r=span/n/st;st*=r>5?10:r>2?5:r>1?2:1;
+ var o=[],v=Math.ceil(lo/st)*st;for(;v<=hi+st*1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function drawChart(host,c,big){
+ host.innerHTML="";
+ var S=c.series.filter(function(s){return s.pts&&s.pts.length});
+ if(!S.length){host.innerHTML='<div class="empty">'+esc(c.empty||"No data yet")+'</div>';return}
+ var W=big?940:380,H=big?420:190,m={l:big?62:48,r:10,t:8,b:big?38:26},log=c.yscale==="log";
+ var xs=[],ys=[];S.forEach(function(s){s.pts.forEach(function(p){xs.push(p[0]);ys.push(p[1])})});
+ (c.hlines||[]).forEach(function(v){ys.push(v)});
+ var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs);if(x0===x1){x1=x0+1}
+ var y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+ if(c.clip&&ys.length>3){var so=ys.slice().sort(function(a,b){return a-b});y1=Math.min(y1,so[Math.floor(so.length*.95)]*10)}
+ if(log){y0=Math.pow(10,Math.floor(Math.log10(Math.max(y0,1e-300))));y1=Math.pow(10,Math.ceil(Math.log10(Math.max(y1,y0*10))))}
+ else{if(c.zero&&y0>0)y0=0;if(y1===y0)y1=y0+1;y1+= (y1-y0)*.04}
+ var fx=function(v){return m.l+(v-x0)/(x1-x0)*(W-m.l-m.r)};
+ var fy=log?function(v){return H-m.b-(Math.log10(Math.max(v,y0))-Math.log10(y0))/(Math.log10(y1)-Math.log10(y0))*(H-m.t-m.b)}
+  :function(v){return H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b)};
+ var svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.style.width="100%";svg.style.display="block";
+ function add(tag,a,txt){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e}
+ var yt=[];if(log){for(var p=Math.log10(y0);p<=Math.log10(y1)+1e-9;p++)yt.push(Math.pow(10,p));if(yt.length>8)yt=yt.filter(function(_,i){return i%2===0})}else yt=ticks(y0,y1,big?6:4);
+ yt.forEach(function(v){var y=fy(v);add("line",{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:cssv("--grid")});add("text",{x:m.l-5,y:y+4,"text-anchor":"end"},num(v,3))});
+ ticks(x0,x1,big?8:4).forEach(function(v){var x=fx(v);add("line",{x1:x,x2:x,y1:H-m.b,y2:H-m.b+4,stroke:cssv("--muted")});add("text",{x:x,y:H-m.b+16,"text-anchor":"middle"},num(v,4))});
+ if(big){add("text",{x:(W+m.l)/2,y:H-4,"text-anchor":"middle"},c.xlabel);var t=add("text",{x:12,y:H/2,"text-anchor":"middle",transform:"rotate(-90 12 "+H/2+")"},c.ylabel)}
+ (c.vlines||[]).forEach(function(v){if(v>=x0&&v<=x1)add("line",{x1:fx(v),x2:fx(v),y1:m.t,y2:H-m.b,stroke:cssv("--muted"),"stroke-width":.7,opacity:.5})});
+ (c.hlines||[]).forEach(function(v){if(v>=y0&&v<=y1)add("line",{x1:m.l,x2:W-m.r,y1:fy(v),y2:fy(v),stroke:cssv("--muted"),"stroke-dasharray":"5 4"})});
+ S.forEach(function(s){var d=s.pts.map(function(p,i){return (i?"L":"M")+fx(p[0]).toFixed(1)+" "+fy(p[1]).toFixed(1)}).join("");
+  add("path",{d:d,fill:"none",stroke:s.color==="muted"?cssv("--muted"):cssv("--"+s.color),"stroke-width":big?2:1.6,"stroke-linejoin":"round"})});
+ var cross=add("line",{y1:m.t,y2:H-m.b,stroke:cssv("--muted"),opacity:0});
+ var dots=S.map(function(s){return add("circle",{r:3.5,fill:s.color==="muted"?cssv("--muted"):cssv("--"+s.color),stroke:cssv("--panel"),"stroke-width":2,opacity:0})});
+ var tip=$("#tip");
+ svg.addEventListener("pointermove",function(ev){var r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;
+  if(px<m.l||px>W-m.r){return}var xv=x0+(px-m.l)/(W-m.l-m.r)*(x1-x0),html="",best=null;
+  S.forEach(function(s,i){var b=s.pts[0],bd=1e99;s.pts.forEach(function(p){var d=Math.abs(p[0]-xv);if(d<bd){bd=d;b=p}});
+   dots[i].setAttribute("cx",fx(b[0]));dots[i].setAttribute("cy",fy(b[1]));dots[i].setAttribute("opacity",1);best=best||b;
+   html+="<div>"+esc(s.name)+": <b>"+num(b[1],4)+"</b></div>"});
+  cross.setAttribute("x1",fx(best[0]));cross.setAttribute("x2",fx(best[0]));cross.setAttribute("opacity",.6);
+  tip.innerHTML="<div style='color:var(--muted)'>"+esc(c.xname)+" "+num(best[0],6)+"</div>"+html;tip.style.display="block";
+  tip.style.left=Math.min(ev.clientX+14,innerWidth-190)+"px";tip.style.top=(ev.clientY+14)+"px"});
+ svg.addEventListener("pointerleave",function(){tip.style.display="none";cross.setAttribute("opacity",0);dots.forEach(function(d){d.setAttribute("opacity",0)})});
+ host.appendChild(svg)}
+function legendHTML(c){var S=c.series.filter(function(s){return s.pts&&s.pts.length});if(S.length<2)return "";
+ return S.map(function(s){return '<span><i style="background:'+(s.color==="muted"?"var(--muted)":"var(--"+s.color+")")+'"></i>'+esc(s.name)+'</span>'}).join("")}
+
+/* ---------- dialog ---------- */
+var cur=null;
+function openChart(c){cur=c;$("#dtitle").textContent=c.title;$("#dexp").textContent=c.explain||c.hint;drawChart($("#dchart"),c,true);$("#dleg").innerHTML=legendHTML(c);
+ $("#dtable").hidden=true;$("#dchart").hidden=false;$("#dtab").textContent="Show as table";$("#dlg").showModal()}
+$("#dclose").onclick=function(){$("#dlg").close()};
+$("#dtab").onclick=function(){var t=$("#dtable"),show=t.hidden;t.hidden=!show;$("#dchart").hidden=show;this.textContent=show?"Show as graph":"Show as table";
+ if(show){var h="<table><tr><th>"+esc(cur.xlabel)+"</th>"+cur.series.map(function(s){return "<th>"+esc(s.name)+"</th>"}).join("")+"</tr>";
+  var n=Math.max.apply(0,cur.series.map(function(s){return s.pts.length}).concat([0]));
+  for(var i=0;i<n;i++){h+="<tr><td>"+(cur.series[0].pts[i]?num(cur.series[0].pts[i][0],7):"")+"</td>"+cur.series.map(function(s){return "<td>"+(s.pts[i]?num(s.pts[i][1],6):"")+"</td>"}).join("")+"</tr>"}
+  t.innerHTML=h+"</table>"}};
+$("#dcsv").onclick=function(){var r=[["x"].concat(cur.series.map(function(s){return s.name}))],n=Math.max.apply(0,cur.series.map(function(s){return s.pts.length}).concat([0]));
+ for(var i=0;i<n;i++)r.push([cur.series[0].pts[i]?cur.series[0].pts[i][0]:""].concat(cur.series.map(function(s){return s.pts[i]?s.pts[i][1]:""})));
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.map(function(x){return x.join(",")}).join("\n")],{type:"text/csv"}));a.download=cur.id+".csv";a.click()};
+
+/* ---------- COMSOL WEB: home, history, detail ---------- */
+var HOME_KEEP_H=6;                 /* finished runs stay on the home page this long, then they move to the history */
+var ENT=[], DATA={}, ERR={}, CUR=null;
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function pillText(c){return {run:"Running",ok:"Finished",bad:"Failed",warn:"Stalled",off:"Offline"}[c]||c}
+function live(e){return !!e.active&&Date.now()/1000-e.mtime<(ONWEB?STALE:150)}
+function entry(id){for(var i=0;i<ENT.length;i++)if(ENT[i].id===id)return ENT[i];return null}
+function stateInfo(d,e){var now=Date.now()/1000,c=d.state;
+ var off=(c==="run"||c==="warn")&&((e&&!live(e))||(ONWEB&&now-d.generated_at>STALE));
+ return off?["off","MONITOR OFFLINE: no update for "+dur(now-d.generated_at)+". The run may be finished, stopped, or the computer is off."]:[c,d.state_text]}
+function entState(e){var d=DATA[e.id];if(d)return stateInfo(d,e)[0];var c=e.state||"off";return (c==="run"||c==="warn")&&!live(e)?"off":c}
+function ePct(e,d){d=d||{};var p=d.pct_exact!=null?d.pct_exact:(d.pct!=null?d.pct:(e.pct_exact!=null?e.pct_exact:e.pct));return p==null?0:p}
+function endOf(e){return e.end||e.mtime}
+function onHome(e){return live(e)||(Date.now()/1000-endOf(e))<HOME_KEEP_H*3600}
+function coresText(x){var c=x.cores||x.cores_requested;return c?c+" cores":""}
+function statBox(l,v,s,id){return '<div class="stat"><div class="l">'+l+'</div><div class="v" '+(id||"")+'>'+v+'</div><div class="s">'+(s||"")+'</div></div>'}
+function detailHTML(d,si){var cls=si[0],sim=d.sim||{},pct=d.pct_exact!=null?d.pct_exact:d.pct;var h;
+ var h='<div class="banner '+cls+'">'+esc(si[1])+'</div>';
+ h+='<div class="bar"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>';
+ h+='<div class="clocks">'+statBox("Elapsed","–","started "+when(d.start),'data-k="el"')+statBox("Remaining","–",d.eta&&d.eta.basis?"estimate from "+d.eta.basis:"",'data-k="rem"')
+  +statBox("Estimated finish",d.eta&&d.eta.finish?when(d.eta.finish):(d.state==="ok"?when(d.end):"–"),"")
+  +statBox("Simulation time",num(sim.time,5)+" s",d.t_end?"of t_end = "+num(d.t_end,5)+" s":"t_end unknown")
+  +statBox("Time step",num(sim.dt,3)+" s","step no. "+(sim.step==null?"–":sim.step)+(sim.order!=null?", BDF order "+sim.order:""))
+  +statBox("Failed steps",(sim.tfail==null?"–":sim.tfail)+" / "+(sim.nlfail==null?"–":sim.nlfail),"Tfail / NLfail")
+  +statBox("Memory",d.memory.phys==null?"–":num(d.memory.phys/1024,3)+" GB","peak "+(d.memory.phys_peak==null?"–":num(d.memory.phys_peak/1024,3)+" GB")+" physical")
+  +statBox("Doing now",esc(d.activity||"–"),"last log write "+when(d.last_write)).replace('class="v"','class="v" style="font-size:15px"')+'</div>';
+ if(d.events&&d.events.length){h+="<h3>Messages from COMSOL</h3>"+d.events.map(function(e){return '<div class="ev '+e.kind+'"><b>'+esc(e.kind==="error"?"Error":"Warning")+":</b> "+esc(e.title)+(e.lines.length>1?'<div style="color:var(--ink2)">'+e.lines.map(esc).join("<br>")+"</div>":"")+"</div>"}).join("")}
+ h+='<h3>Graphs</h3><p class="help">Click a graph for the full-size view with explanation, table and CSV.</p><div class="graphs">'+d.charts.map(function(c,i){return '<div class="gcard" tabindex="0" role="button" data-i="'+i+'"><h4>'+esc(c.title)+'</h4><p>'+esc(c.hint)+'</p><div class="gh"></div><div class="legend">'+legendHTML(c)+'</div></div>'}).join("")+"</div>";
+ h+="<h3>Study steps in the log</h3><p class=\"help\">Each block is one step of the study. COMSOL first prepares the equations, then solves.</p><div class=\"secs\">"+d.sections.map(function(s){
+  var sc=s.scales&&s.scales.length?'<details><summary style="cursor:pointer;font-size:13px">Scales of the dependent variables ('+s.scales.length+')</summary><div class="kv">'+s.scales.map(function(x){return "<dt>"+esc(x.name)+" ("+esc(x.tag)+")</dt><dd>"+esc(x.value)+"</dd>"}).join("")+"</div></details>":"";
+  var nt=s.notes&&s.notes.length?'<p>'+s.notes.map(esc).join("<br>")+"</p>":"";
+  return '<div class="sec"><h5>'+esc(s.name)+'<span class="pill '+(s.status==="finished"?"ok":"run")+'">'+(s.status==="finished"?"done":"running")+'</span><small style="color:var(--muted);font-weight:400">'+(s.duration_s!=null?"took "+dur(s.duration_s)+(s.duration_text?" ("+esc(s.duration_text)+")":""):"")+(s.started?" · started "+esc(s.started):"")+(s.ended?" · ended "+esc(s.ended):"")+'</small></h5>'
+   +(s.help?"<p>"+esc(s.help)+"</p>":"")
+   +'<p>'+[s.solver?"Solver: "+esc(s.solver):"",s.dofs?"DOFs: "+s.dofs+(s.internal?" (+"+s.internal+" internal)":""):"",s.matrix?"Matrix: "+esc(s.matrix):"",s.phys?"Physical memory: "+esc(s.phys):"",s.virt?"Virtual: "+esc(s.virt):""].filter(Boolean).join(" · ")+"</p>"+nt+sc+"</div>"}).join("")+"</div>";
+ h+="<h3>Time steps (last "+d.steps.length+")</h3><p class=\"help\">Newest at the bottom. "+d.outputs+" output times written so far. See the glossary at the bottom for the columns.</p>";
+ h+='<div class="scroll" data-k="steps"><table><tr><th>Step</th><th>Time (s)</th><th>Stepsize (s)</th><th>Res</th><th>Jac</th><th>Sol</th><th>Order</th><th>Tfail</th><th>NLfail</th><th>LinErr</th><th>LinRes</th></tr>'
+  +d.steps.map(function(r){return "<tr>"+r.map(function(v,i){return "<td>"+(i===0?(v==null?"":v):num(v,4))+"</td>"}).join("")+"</tr>"}).join("")+"</table></div>";
+ if(d.newton&&d.newton.cols){h+="<h3>Latest nonlinear iteration table ("+esc(d.newton.section)+")</h3><p class=\"help\">One row per Newton iteration; the error estimates should fall quickly. "+d.newton.count+" such table(s) in the log.</p><div class=\"scroll\"><table><tr>"+d.newton.cols.map(function(c){return "<th>"+esc(c)+"</th>"}).join("")+"</tr>"
+  +d.newton.rows.map(function(r){return "<tr>"+r.map(function(v){return "<td>"+num(v,4)+"</td>"}).join("")+"</tr>"}).join("")+"</table></div>"}
+ if(d.newton_vars&&d.newton_vars.vars&&d.newton_vars.vars.length){var nv=d.newton_vars;h+="<h3>Which variable converges worst</h3><p class=\"help\">Detailed log: error estimates per variable at iteration "+nv.iter+" of the latest nonlinear solve ("+esc(nv.section)+"). The variable with the largest numbers limits convergence; a 0 means that variable is not solved in this step.</p><div class=\"scroll\" style=\"max-height:260px\"><table><tr><th>Variable</th><th>Solution error est.</th><th>Residual error est.</th></tr>"+nv.vars.map(function(r){return "<tr><td>"+esc(r.name)+" ("+esc(r.tag)+")</td><td>"+num(r.sol,3)+"</td><td>"+num(r.res,3)+"</td></tr>"}).join("")+"</table></div>"}
+ if(d.share&&d.share.length){h+="<h3>Where the computing time goes</h3><p class=\"help\">Share of wall-clock time spent in each activity, sampled while this monitor ran.</p><div class=\"share\">"+d.share.map(function(r){return "<span title=\""+esc(r.help)+"\">"+esc(r.label)+"</span><span><i style=\"width:"+r.share+"%\"></i></span><span>"+r.share+" %</span>"+(r.help?"<small style=\"grid-column:1/-1;color:var(--muted);margin-top:-3px\">"+esc(r.help)+"</small>":"")}).join("")+"</div>"}
+ h+="<h3>Run information</h3><dl class=\"kv\">"+d.facts.map(function(f){return "<dt>"+esc(f.k)+"</dt><dd>"+esc(f.v)+"</dd>"}).join("")
+  +(d.t_end!=null?"<dt>t_end (from Sweep Parameters)</dt><dd>"+num(d.t_end,6)+" s"+(d.t_step?", output step t_s = "+num(d.t_step,4)+" s":"")+"</dd>":"")+"<dt>Log lines read</dt><dd>"+d.lines+"</dd></dl>";
+ if(d.params&&d.params.length){h+="<h3>Sweep Parameters used</h3><div class=\"scroll\" style=\"max-height:220px\"><table><tr><th>Name</th><th>Expression</th><th>Value (SI)</th></tr>"+d.params.map(function(p){return "<tr><td>"+esc(p.name)+"</td><td>"+esc(p.expr)+"</td><td>"+(p.value==null?"":num(p.value,6))+"</td></tr>"}).join("")+"</table></div>"}
+ h+="<h3>Condensed log</h3><p class=\"help\">Everything except progress, memory and table rows, last "+d.tail.length+" lines.</p><pre class=\"tail\">"+d.tail.map(esc).join("\n")+"</pre>";
+ return h}
+
+/* --- routing --- */
+function parseHash(){var h=location.hash.replace(/^#\/?/,"");if(h==="history")return{v:"history"};if(h.indexOf("sim/")===0)return{v:"sim",id:decodeURIComponent(h.slice(4))};return{v:"home"}}
+function setBrand(r){var b=$("#brand");
+ b.innerHTML=r.v==="home"?'<span class="brand">COMSOL WEB</span>':'<a class="brand" href="#/" title="Back to the home page">← COMSOL WEB</a>';
+ $("#hist").style.display=r.v==="history"?"none":""}
+function route(){var r=parseHash();CUR=r;setBrand(r);var v=$("#view");v.innerHTML="";
+ if(r.v==="home"){v.innerHTML='<div class="sechead"><h2>Running</h2><small id="nrun"></small></div><div class="tiles" id="t-run"></div><div class="sechead" id="rech" hidden><h2>Finished recently</h2><small>older runs are in the History</small></div><div class="tiles" id="t-rec"></div><div id="homeEmpty"></div>';updateHome()}
+ else if(r.v==="history"){v.innerHTML='<div class="sechead"><h2>History</h2><small id="nhist"></small><input class="find" id="find" placeholder="Filter by name or run" type="search"></div><div id="hlist"></div>';$("#find").oninput=updateHistory;updateHistory()}
+ else{v.innerHTML='<div class="dhead"><h2></h2><span class="pill"></span><span class="meta" style="color:var(--ink2);font-size:13px"></span></div><div class="body"></div><div id="gl"></div>';
+  $("#gl").appendChild(document.getElementById("glossary").content.cloneNode(true));var e=entry(r.id);$("h2",v).textContent=e?e.name:r.id;updateDetail()}
+ window.scrollTo(0,0);loadNeeded()}
+
+/* --- home --- */
+function tileHTML(e){var d=DATA[e.id],st=entState(e),pct=ePct(e,d),sim=(d&&d.sim)||{};
+ var td=!!(d&&d.sim&&d.sim.step!=null),cid=td?"timestep":"newton",label=td?"1 / time step size":"Nonlinear solver (all Newton iterations)";
+ var rem=d&&d.eta&&d.eta.finish&&live(e)?dur(Math.max(0,d.eta.finish-Date.now()/1000)):(st==="ok"?"done":"–");
+ var fin=d&&d.eta&&d.eta.finish&&live(e)?when(d.eta.finish):(st==="ok"?when(e.end):"–");
+ var fail=sim.tfail==null?"–":(sim.tfail+" / "+sim.nlfail);
+ return '<div class="thumb"><span class="tlabel">'+label+'</span><span class="pill '+st+'">'+pillText(st)+'</span><div class="th"></div></div>'
+  +'<div class="tbody"><div class="ttitle">'+esc(e.name)+'<small>'+esc(e.run)+'</small></div><div class="tmeta">'+[coresText(d||e),d?"started "+when(d.start):""].filter(Boolean).join(" · ")+'</div>'
+  +'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>'
+  +'<div class="trow"><div><span>Progress</span><b>'+num(pct,3)+' %</b></div><div><span>Remaining</span><b data-k="rem">'+rem+'</b></div><div><span>Estimated finish</span><b>'+fin+'</b></div><div><span>Tfail / NLfail</span><b>'+fail+'</b></div></div></div>'}
+function fillTile(el,e){el.innerHTML=tileHTML(e);var d=DATA[e.id];
+ if(d){var c=null;d.charts.forEach(function(x){if(x.id===((d.sim&&d.sim.step!=null)?"timestep":"newton"))c=x});if(c)drawChart($(".th",el),c,false)}
+ else $(".th",el).innerHTML='<div class="empty">'+esc(ERR[e.id]||"loading ...")+'</div>'}
+function updateHome(){if(!CUR||CUR.v!=="home")return;
+ var run=[],rec=[];ENT.forEach(function(e){if(live(e))run.push(e);else if(onHome(e))rec.push(e)});
+ [["t-run",run],["t-rec",rec]].forEach(function(p){var host=$("#"+p[0]),have={};
+  $$("a.tile",host).forEach(function(a){have[a.dataset.id]=a});
+  p[1].forEach(function(e,i){var a=have[e.id];if(!a){a=document.createElement("a");a.className="tile";a.dataset.id=e.id;a.href="#/sim/"+encodeURIComponent(e.id);}
+   host.appendChild(a);fillTile(a,e);delete have[e.id]});
+  Object.keys(have).forEach(function(k){have[k].remove()})});
+ $("#nrun").textContent=run.length?run.length+" simulation"+(run.length>1?"s":""):"";
+ $("#rech").hidden=!rec.length;
+ var hist=ENT.length-run.length-rec.length;
+ $("#hist").textContent="History"+(hist>0?" ("+hist+")":"");
+ $("#homeEmpty").innerHTML=(!run.length&&!rec.length)?'<div class="empty">No simulation is running. Start one with <code>python run_comsol_v6.py</code>'+(hist>0?', or open the History for the older runs.':'.')+'</div>':""}
+
+/* --- history --- */
+function updateHistory(){if(!CUR||CUR.v!=="history")return;
+ var q=($("#find").value||"").toLowerCase(),list=ENT.filter(function(e){return !live(e)&&!onHome(e)&&(e.name+" "+e.run).toLowerCase().indexOf(q)>=0});
+ $("#nhist").textContent=list.length+" run"+(list.length===1?"":"s");
+ $("#hlist").innerHTML=list.map(function(e){var st=entState(e),dd=e.end&&e.start?dur(e.end-e.start):"–";
+  return '<a class="hrow" href="#/sim/'+encodeURIComponent(e.id)+'"><div><b>'+esc(e.name)+'</b> <small>'+esc(e.run)+'</small></div><span class="pill '+st+'" style="justify-self:start">'+pillText(st)+'</span>'
+   +'<div>'+(e.start?when(e.start):"–")+'<br><small>ran '+dd+'</small></div><div>'+num(ePct(e),3)+' %<br><small>'+coresText(e)+'</small></div>'
+   +'<div>'+(e.sim_time!=null?num(e.sim_time,4)+" s":"–")+'<br><small>'+(e.t_end?"of "+num(e.t_end,4)+" s":"")+'</small></div><div></div>'
+   +(e.state==="bad"&&e.error?'<div class="err">'+esc(e.error)+'</div>':"")+'</a>'}).join("")||'<div class="empty">No older runs.</div>'}
+
+/* --- detail (one simulation only) --- */
+function updateDetail(){if(!CUR||CUR.v!=="sim")return;var id=CUR.id,d=DATA[id],e=entry(id),v=$("#view"),body=$(".body",v);
+ if(!d){body.innerHTML=ERR[id]?'<div class="banner bad">'+esc(ERR[id])+"</div>":'<div class="empty">loading ...</div>';return}
+ var si=stateInfo(d,e),cls=si[0],pct=d.pct_exact!=null?d.pct_exact:d.pct;
+ $("h2",v).textContent=d.name;$(".dhead .pill",v).className="pill "+cls;$(".dhead .pill",v).textContent=pillText(cls);
+ $(".dhead .meta",v).textContent=d.run+(d.cores?" · "+d.cores+" cores"+(d.cores_requested&&d.cores_requested!==d.cores?" (requested "+d.cores_requested+")":""):(d.cores_requested?" · "+d.cores_requested+" cores requested":""))+" · "+num(pct,3)+" %";
+ var keep=$(".scroll[data-k=steps]",body),sy=keep?keep.scrollTop:0,atEnd=keep?keep.scrollTop+keep.clientHeight>=keep.scrollHeight-4:true,wy=window.scrollY;
+ try{body.innerHTML=detailHTML(d,si)}catch(x){body.innerHTML='<div class="banner bad">Page error: '+esc(x.message)+"</div>";return}
+ var tl=$("pre.tail",body);if(tl)tl.scrollTop=tl.scrollHeight;
+ $$(".gcard",body).forEach(function(g){var c=d.charts[+g.dataset.i];drawChart($(".gh",g),c,false);g.onclick=function(){openChart(c)};g.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();openChart(c)}}});
+ var ns=$(".scroll[data-k=steps]",body);if(ns)ns.scrollTop=atEnd?ns.scrollHeight:sy;
+ window.scrollTo(0,wy);tick()}
+function redrawAll(){if(!CUR)return;if(CUR.v==="home")updateHome();else if(CUR.v==="sim")updateDetail()}
+
+/* --- clocks (1 s) --- */
+function tick(){var now=Date.now()/1000;
+ if(CUR&&CUR.v==="home"){$$("a.tile").forEach(function(a){var e=entry(a.dataset.id),d=DATA[a.dataset.id],r=$("[data-k=rem]",a);if(r&&e&&d&&d.eta&&d.eta.finish&&live(e))r.textContent=dur(Math.max(0,d.eta.finish-now))})}
+ if(CUR&&CUR.v==="sim"){var d=DATA[CUR.id],e=entry(CUR.id);if(!d)return;var lv=stateInfo(d,e)[0]==="run"||stateInfo(d,e)[0]==="warn",el=$("[data-k=el]"),r=$("[data-k=rem]");
+  if(el&&d.start)el.textContent=dur((lv?now:(d.end||d.last_write))-d.start);
+  if(r)r.textContent=lv&&d.eta&&d.eta.finish?dur(Math.max(0,d.eta.finish-now)):(d.state==="ok"?"done":"–")}}
+
+/* --- loading (script tags: works from file:// and from GitHub Pages) --- */
+function loadStatus(id){var s=document.createElement("script");s.src="sims/"+id+"/status.js?t="+Date.now();
+ s.onload=function(){s.remove();var d=(window.__ST||{})[id];
+  if(d){DATA[id]=d;delete ERR[id];$("#upd").textContent="updated "+new Date().toLocaleTimeString()}else ERR[id]="status.js of this run has no readable data (the file may be damaged)."
+  after(id)};
+ s.onerror=function(){s.remove();if(!DATA[id])ERR[id]="Data file sims/"+id+"/status.js was not found. The run may have been deleted, or its monitor never started (see sims/"+id+"/monitor.log).";after(id)};
+ document.head.appendChild(s)}
+function after(id){if(!CUR)return;if(CUR.v==="home"){var a=$('a.tile[data-id="'+id+'"]'),e=entry(id);if(a&&e)fillTile(a,e);updateHomeCounts()}else if(CUR.v==="sim"&&CUR.id===id)updateDetail()}
+function updateHomeCounts(){}
+function loadNeeded(){if(!CUR)return;
+ if(CUR.v==="home")ENT.filter(function(e){return live(e)||onHome(e)}).forEach(function(e){loadStatus(e.id)});
+ else if(CUR.v==="sim")loadStatus(CUR.id)}
+function loadManifest(){var s=document.createElement("script");s.src="sims/index.js?t="+Date.now();
+ s.onload=function(){s.remove();ENT=(window.__SIMS||[]).slice();if(!CUR)route();else{if(CUR.v==="home")updateHome();else if(CUR.v==="history")updateHistory();else if(CUR.v==="sim"){var e=entry(CUR.id);if(e&&!$("h2").textContent)$("h2").textContent=e.name}loadNeeded()}};
+ s.onerror=function(){s.remove();if(!CUR)route()};document.head.appendChild(s)}
+window.addEventListener("hashchange",route);
+$("#theme").onclick=function(){var d=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);
+ document.documentElement.dataset.theme=d?"light":"dark";ls("theme",d?"light":"dark");redrawAll()};
+loadManifest();setInterval(loadManifest,POLL);setInterval(tick,1000);
+</script>
+</body>
+</html>
