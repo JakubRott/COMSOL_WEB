@@ -1,0 +1,1 @@
+{"name": "simul vol 8", "id": "simul_vol_8--vol_16", "run": "Vol.16", "state": "bad", "state_text": "STOPPED: COMSOL ended without finishing (exit code -2), see the e-mail and the log", "pct": 33, "pct_exact": null, "start": 1797510798.0, "end": 1797512317.4558644, "generated_at": 1797842958, "cores": 4, "cores_requested": 4, "t_end": 3e-06, "error": null, "sim_time": null}

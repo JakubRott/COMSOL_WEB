@@ -1,0 +1,1 @@
+{"name": "simul vol 9", "id": "simul_vol_9--vol_7", "run": "Vol.7", "state": "run", "state_text": "RUNNING", "pct": 44, "pct_exact": 16.249, "start": 1797842622.0, "end": null, "generated_at": 1798066175, "cores": 4, "cores_requested": 4, "t_end": 3e-05, "error": null, "sim_time": 4.8748e-06}
